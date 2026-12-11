@@ -15,6 +15,7 @@
 using System;
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
@@ -56,13 +57,31 @@ namespace cartservice.services
         private static void LogRequest(string operation)
         {
             var span = Activity.Current;
-            Console.WriteLine(JsonSerializer.Serialize(new
+            Console.WriteLine(JsonSerializer.Serialize(new CartLogEntry
             {
-                severity = "info",
-                message = operation,
-                trace_id = span?.TraceId.ToString(),
-                span_id = span?.SpanId.ToString()
-            }));
+                Severity = "info",
+                Message = operation,
+                TraceId = span?.TraceId.ToString(),
+                SpanId = span?.SpanId.ToString()
+            }, CartLogJsonContext.Default.CartLogEntry));
         }
     }
+
+    internal sealed class CartLogEntry
+    {
+        [JsonPropertyName("severity")]
+        public string Severity { get; set; }
+
+        [JsonPropertyName("message")]
+        public string Message { get; set; }
+
+        [JsonPropertyName("trace_id")]
+        public string TraceId { get; set; }
+
+        [JsonPropertyName("span_id")]
+        public string SpanId { get; set; }
+    }
+
+    [JsonSerializable(typeof(CartLogEntry))]
+    internal partial class CartLogJsonContext : JsonSerializerContext { }
 }

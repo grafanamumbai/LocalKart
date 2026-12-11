@@ -2,8 +2,10 @@ name: localkart
 
 x-app-telemetry: &app-telemetry
   COLLECTOR_SERVICE_ADDR: otel-collector:4317
-  OTEL_EXPORTER_OTLP_ENDPOINT: otel-collector:4317
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
   OTEL_TRACES_SAMPLER: always_on
+  ENABLE_TRACING: "1"
+  DISABLE_PROFILER: "1"
 
 services:
   frontend:
