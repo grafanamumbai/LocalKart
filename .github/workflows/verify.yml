@@ -44,3 +44,44 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet build src/cartservice/src/cartservice.csproj --configuration Release
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      USERS: "3"
+      RATE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start clean Compose stack
+        run: docker compose up --build --detach
+      - name: Check storefront and empty Grafana
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:8080/ > /tmp/storefront.html &&
+               curl --fail --silent http://localhost:3000/api/health > /tmp/grafana-health.json; then
+              break
+            fi
+            sleep 5
+          done
+          grep -q "LocalKart" /tmp/storefront.html
+          curl --fail --silent --user admin:admin http://localhost:3000/api/datasources > /tmp/datasources.json
+          python3 - <<'PY'
+          import json
+          sources = json.load(open('/tmp/datasources.json'))
+          assert {item['type'] for item in sources} == {'prometheus', 'loki', 'tempo'}
+          PY
+          curl --fail --silent --user admin:admin http://localhost:3000/api/search > /tmp/dashboards.json
+          python3 - <<'PY'
+          import json
+          assert json.load(open('/tmp/dashboards.json')) == []
+          PY
+      - name: Capture container state
+        if: always()
+        run: |
+          docker compose ps
+          docker stats --no-stream || true
+          docker compose logs --tail=80
+      - name: Tear down stack
+        if: always()
+        run: docker compose down --volumes
