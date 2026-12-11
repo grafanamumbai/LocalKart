@@ -79,7 +79,7 @@ jobs:
       - name: Check optional profiling services
         run: |
           docker compose --profile profiling up --detach pyroscope profile-scraper
-          sleep 15
+          sleep 40
           test -n "$(docker compose --profile profiling ps --status running --quiet profile-scraper)"
           curl --fail --silent --max-time 5 http://localhost:4040/ > /dev/null
       - name: Capture container state

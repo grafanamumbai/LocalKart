@@ -171,7 +171,7 @@ services:
     profiles: ["profiling"]
     command: ["run", "/etc/alloy/profiles.alloy"]
     volumes: ["./observability/compose/profiles.alloy:/etc/alloy/profiles.alloy:ro"]
-    mem_limit: 96m
+    mem_limit: 160m
     depends_on: [productcatalogservice, pyroscope]
 
 volumes:
