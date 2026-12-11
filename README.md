@@ -16,6 +16,6 @@ The Compose file names prebuilt GHCR images for both common laptop architectures
 
 The default load generator uses seven users and a one user per second ramp. To run a larger monsoon surge, set `MONSOON_SURGE=1`, `USERS`, and `RATE` before `docker compose up` (for example, `MONSOON_SURGE=1 USERS=25 RATE=3 docker compose up` on a shell that supports inline environment variables). Stop the stack with `docker compose down`. `docker compose down -v` also clears local telemetry and storefront data.
 
-Optional local profiling runs with `docker compose --profile profiling up`. The collector, metrics, logs, traces, and datasource settings are editable in `observability/compose/`.
+Optional local profiling runs with `docker compose --profile profiling up`. It scrapes the catalog's Go heap profile into [Pyroscope](http://localhost:4040). The collector, metrics, logs, traces, and datasource settings are editable in `observability/compose/`.
 
 See [PROBLEM_STATEMENT.md](PROBLEM_STATEMENT.md) for the challenge. The starter environment intentionally leaves investigation and mitigation to participants.

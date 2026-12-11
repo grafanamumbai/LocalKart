@@ -162,8 +162,17 @@ services:
     image: grafana/pyroscope:1.10.0
     profiles: ["profiling"]
     command: ["-config.file=/etc/pyroscope/config.yaml"]
+    ports: ["127.0.0.1:4040:4040"]
     volumes: ["./observability/compose/pyroscope.yaml:/etc/pyroscope/config.yaml:ro", "pyroscope-data:/var/lib/pyroscope"]
     mem_limit: 256m
+
+  profile-scraper:
+    image: grafana/alloy:v1.5.1
+    profiles: ["profiling"]
+    command: ["run", "/etc/alloy/profiles.alloy"]
+    volumes: ["./observability/compose/profiles.alloy:/etc/alloy/profiles.alloy:ro"]
+    mem_limit: 96m
+    depends_on: [productcatalogservice, pyroscope]
 
 volumes:
   prometheus-data:
