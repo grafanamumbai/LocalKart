@@ -1,0 +1,46 @@
+name: Verify starter stack
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: python3 -m json.tool src/productcatalogservice/products.json > /dev/null
+      - run: python3 -m py_compile src/loadgenerator/locustfile.py
+      - run: node --check src/paymentservice/charge.js
+      - run: node --check src/paymentservice/server.js
+
+  go:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [frontend, checkoutservice, productcatalogservice, shippingservice]
+    defaults:
+      run:
+        working-directory: src/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/${{ matrix.service }}/go.mod
+          cache-dependency-path: src/${{ matrix.service }}/go.sum
+      - run: go test ./...
+
+  cart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src/cartservice/src/cartservice.csproj --configuration Release

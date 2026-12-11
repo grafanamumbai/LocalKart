@@ -13,6 +13,8 @@
 // limitations under the License.
 
 using System;
+using System.Diagnostics;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
@@ -33,19 +35,34 @@ namespace cartservice.services
 
         public async override Task<Empty> AddItem(AddItemRequest request, ServerCallContext context)
         {
+            LogRequest("AddItem");
             await _cartStore.AddItemAsync(request.UserId, request.Item.ProductId, request.Item.Quantity);
             return Empty;
         }
 
         public override Task<Cart> GetCart(GetCartRequest request, ServerCallContext context)
         {
+            LogRequest("GetCart");
             return _cartStore.GetCartAsync(request.UserId);
         }
 
         public async override Task<Empty> EmptyCart(EmptyCartRequest request, ServerCallContext context)
         {
+            LogRequest("EmptyCart");
             await _cartStore.EmptyCartAsync(request.UserId);
             return Empty;
+        }
+
+        private static void LogRequest(string operation)
+        {
+            var span = Activity.Current;
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                severity = "info",
+                message = operation,
+                trace_id = span?.TraceId.ToString(),
+                span_id = span?.SpanId.ToString()
+            }));
         }
     }
 }
